@@ -1,13 +1,23 @@
-// Подключаем express
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
 
-// Создаём приложение
 const app = express();
 const PORT = 3000;
 
-// Маршрут, который отдает содержимое JSON-файла
+// Мидлварь для CORS
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', 'http://127.0.0.1:5500'); // или '*'
+  res.header('Access-Control-Allow-Methods', 'GET,OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type');
+  
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(200);
+  }
+
+  next();
+});
+
 app.get('/data', (req, res) => {
   const filePath = path.join(__dirname, 'data.json');
 
@@ -18,9 +28,7 @@ app.get('/data', (req, res) => {
     }
 
     try {
-      // Парсим текст в объект
       const jsonData = JSON.parse(fileData);
-      // Отправляем JSON на клиент
       res.json(jsonData);
     } catch (parseErr) {
       console.error('Ошибка парсинга JSON:', parseErr);
@@ -29,7 +37,6 @@ app.get('/data', (req, res) => {
   });
 });
 
-// Запуск сервера
 app.listen(PORT, () => {
   console.log(`Сервер запущен: http://localhost:${PORT}`);
 });
